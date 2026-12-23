@@ -17,7 +17,7 @@ const btn=(t,f,c="")=>`<button class="${c}" onclick="${f}">${t}</button>`;
 const bar=v=>`<div class="bar"><i style="width:${v}%"></i></div>`;
 const done=m=>(m.pre!=null)/3+!!m.read/3+(m.best!=null)/3;
 const progress=()=>Math.round(S.m.reduce((a,m)=>a+done(m),0)/3*100);
-const pic=(e,f,w)=>`<div class="pic"><img src="assets/${f}" alt="${w}" onclick="this.classList.toggle('zoom')" onerror="this.parentNode.textContent='${e}'"></div>`;
+const pic=(e,f,w)=>`<div class="pic"><img src="assets/${f}" alt="${w}" onclick="this.classList.toggle('zoom')" onerror="this.onerror=null;this.src=this.src.replace('.jpg','.svg')"></div>`;
 
 function login(){$("#nav").innerHTML="";show(`<center><h1>HOW TALL ARE YOU?</h1><div class="pic">🧍‍♂️📏🧒 👧</div><p>Let's Learn English and Describe People Around Us!</p><input id="nm" maxlength="30" placeholder="Nama Pengguna (contoh: Andi 5A)">${btn("LET'S START","start()")}</center>`)}
 async function start(){const v=$("#nm").value.trim();if(!v)return toast("Isi nama dulu.");user=v;localStorage.setItem("srl_user",JSON.stringify(v));await boot()}
@@ -41,7 +41,7 @@ function learn(){S.m[cur].read=true;save();api("saveProgress",{meeting:cur+1,sta
 const mix=a=>[...a].sort(()=>Math.random()-.5);
 function practice(){if(cur==1)return practice2();if(cur==2)return practice3();pick="";n=0;show("<h2>Match the Picture</h2><p>Seret kata ke gambar (di HP: ketuk kata, lalu ketuk gambar).</p>"+mix(VOCAB).map(v=>`<button class="alt" draggable="true" id="w_${v[0]}" ondragstart="pick='${v[0]}'" onclick="pick='${v[0]}';toast(pick)">${v[0]}</button>`).join("")+'<div class="grid">'+mix(VOCAB).map(v=>`<div class="card pic" onclick="drop(this,'${v[0]}')" ondragover="event.preventDefault()" ondrop="drop(this,'${v[0]}')">${v[2]}</div>`).join("")+"</div><h2>Choose the Word</h2>"+
  [["🦒",["tall","short"],0],["🐁",["big","small"],1],["👶",["young","old"],0]].map(([e,o,a])=>`<p><span style="font-size:40px">${e}</span> ${o.map((w,k)=>btn(w,`toast('${k==a?"✅ Correct!":"❌ Try again"}')`,"alt")).join("")}</p>`).join("")+btn("Summary ➡","summary()"))}
-function drop(el,w){if(el.dataset.ok)return;if(pick!=w)return toast("❌ Try again");el.dataset.ok=1;el.textContent+=" ✅ "+w;$("#w_"+w).remove();if(++n==7)toast("🎉 Excellent!")}
+function drop(el,w){if(el.dataset.ok)return;if(pick!=w)return toast("❌ Try again");el.dataset.ok=1;el.append(" ✅ "+w);$("#w_"+w).remove();if(++n==7)toast("🎉 Excellent!")}
 function summary(){if(cur==1)return summary2();if(cur==2)return summary3();show("<h2>Summary</h2><table><tr><th>English</th><th>Indonesia</th><th>Example</th></tr>"+VOCAB.map(v=>`<tr><td>${v[0]}</td><td>${v[1]}</td><td>${v[4][0]}</td></tr>`).join("")+"</table>"+btn("Quiz Time! ➡","quiz()"))}
 function quiz(){ans=[];n=0;ask()}
 function ask(){const Q=MEET[cur].quiz,q=Q[n],c=ans.filter(a=>a!=null).length;show(`<h2>Quiz ${n+1}/${Q.length}</h2>${bar(c*5)}<p><b>${q[0]}</b></p>`+q.slice(1,5).map((o,k)=>`<p>${btn("ABCD"[k]+". "+esc(o),`ans[n]=${k};ask()`,ans[n]==k?"sel":"alt")}</p>`).join("")+(n?btn("Previous","n--;ask()"):"")+(n<Q.length-1?btn("Next","n++;ask()"):btn("Submit","submit()")))}
