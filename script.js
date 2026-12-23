@@ -12,14 +12,16 @@ async function api(action,data){
   const j=await r.json();if(!j.success)throw Error(j.message);if(action!="getUser")toast("✅ Data tersimpan");return j}
  catch(e){toast("⚠️ Gagal terhubung ke server: "+e.message);return null}}
 const save=()=>localStorage.setItem(key(),JSON.stringify(S));
-const show=h=>{app.innerHTML='<div class="page">'+h+'</div>';scrollTo(0,0)};
+let last="";
+const show=h=>{const k=(h.match(/<h[12]>(.*?)<\/h[12]>/)||[0,h])[1];app.innerHTML='<div class="page'+(k!=last?' anim':'')+'">'+h+'</div>';if(k!=last)scrollTo(0,0);last=k};
+["hero","family","think1","dialog","tall","short","big","small","long","old","young"].forEach(n=>{new Image().src="assets/"+n+".svg"});
 const btn=(t,f,c="")=>`<button class="${c}" onclick="${f}">${t}</button>`;
 const bar=v=>`<div class="bar"><i style="width:${v}%"></i></div>`;
 const done=m=>(m.pre!=null)/3+!!m.read/3+(m.best!=null)/3;
 const progress=()=>Math.round(S.m.reduce((a,m)=>a+done(m),0)/3*100);
 const pic=(e,f,w)=>`<div class="pic"><img src="assets/${f}" alt="${w}" onclick="this.classList.toggle('zoom')" onerror="this.onerror=null;this.src=this.src.replace('.jpg','.svg')"></div>`;
 
-function login(){$("#nav").innerHTML="";show(`<center><h1>HOW TALL ARE YOU?</h1><div class="pic">🧍‍♂️📏🧒 👧</div><p>Let's Learn English and Describe People Around Us!</p><input id="nm" maxlength="30" placeholder="Nama Pengguna (contoh: Andi 5A)">${btn("LET'S START","start()")}</center>`)}
+function login(){$("#nav").innerHTML="";show(`<center><h1>HOW TALL ARE YOU?</h1><div class="pic">🧍‍♂️📏🧒 👧</div><p>Let's Learn English and Describe People Around Us!</p><input id="nm" name="n${Date.now()}" type="text" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="30" placeholder="Nama Pengguna (contoh: Andi 5A)">${btn("LET'S START","start()")}</center>`)}
 async function start(){const v=$("#nm").value.trim();if(!v)return toast("Isi nama dulu.");user=v;localStorage.setItem("srl_user",JSON.stringify(v));await boot()}
 async function boot(){S=get(key(),null);const j=API_URL?await api("getUser",{}):null;
  if(j&&j.state&&(!S||j.state.history.length>S.history.length))S=j.state;
