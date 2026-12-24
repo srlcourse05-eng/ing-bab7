@@ -21,12 +21,10 @@ const done=m=>(m.pre!=null)/3+!!m.read/3+(m.best!=null)/3;
 const progress=()=>Math.round(S.m.reduce((a,m)=>a+done(m),0)/3*100);
 const pic=(e,f,w)=>`<div class="pic"><img src="assets/${f}" alt="${w}" onclick="this.classList.toggle('zoom')" onerror="this.onerror=null;this.src=this.src.replace('.jpg','.svg')"></div>`;
 
-function login(){$("#nav").innerHTML="";show(`<center><h1>HOW TALL ARE YOU?</h1><div class="pic">🧍‍♂️📏🧒 👧</div><p>Let's Learn English and Describe People Around Us!</p><input id="nm" name="n${Date.now()}" type="text" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="30" placeholder="Nama Pengguna (contoh: Andi 5A)">${btn("LET'S START","start()")}</center>`)}
+function login(){$("#nav").innerHTML="";show(`<center><h1>HOW TALL ARE YOU?</h1><div class="pic">🧍‍♂️📏🧒 👧</div><p>Let's Learn English and Describe People Around Us!</p><input id="nm" readonly onfocus="this.removeAttribute('readonly')" name="n${Date.now()}" type="text" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="30" placeholder="Nama Pengguna (contoh: Andi 5A)">${btn("LET'S START","start()")}</center>`)}
 async function start(){const v=$("#nm").value.trim();if(!v)return toast("Isi nama dulu.");user=v;localStorage.setItem("srl_user",JSON.stringify(v));await boot()}
-async function boot(){S=get(key(),null);const j=API_URL?await api("getUser",{}):null;
- if(j&&j.state&&(!S||j.state.history.length>S.history.length))S=j.state;
- if(!S)S=fresh();save();api("register",{date:S.date});home()}
-function logout(){localStorage.removeItem("srl_user");user="";login()}
+async function boot(){S=get(key(),null)||fresh();save();api("register",{date:S.date});home()}
+function logout(){if(!confirm("Keluar? Progres belajar di perangkat ini akan direset."))return;localStorage.removeItem(key());localStorage.removeItem("srl_user");user="";S=null;ans=[];n=0;last="";login()}
 function menu(){$("#nav").innerHTML=btn("Beranda","home()")+btn("Materi","home()")+btn("Progres Belajar","report()")+btn("Hasil Kuis","report()")+btn("Tentang","about()")+btn("Ganti Pengguna / Keluar","logout()","alt")}
 function home(){menu();show(`<h2>Hello, ${esc(user)}! Welcome to S.R.L Course.</h2><h1>HOW TALL ARE YOU?</h1><p>In this lesson, you will learn how to describe people's height, size, age, and physical appearance in English.</p><div class="pic">👨 👩 👧 👶 👴</div>Progress: ${progress()}%${bar(progress())}<div class="grid">`+
 MEET.map((x,i)=>`<div class="card"><div class="pic">${["🔤","📏","👨‍👩‍👧"][i]}</div><b>Meeting ${i+1}: ${x.title}</b><p>${x.desc}</p><p>${done(S.m[i])==1?"✅ Selesai":done(S.m[i])?"⏳ Sedang dipelajari":"Belum dimulai"} · Kuis: ${S.m[i].best??"-"}</p>${x.ready?btn("START LEARNING",`intro(${i})`):"🔒"}</div>`).join("")+"</div>")}
@@ -51,4 +49,4 @@ function submit(){const Q=MEET[cur].quiz,left=Q.filter((q,i)=>ans[i]==null).leng
  const right=Q.filter((q,i)=>ans[i]==q[5]).length,score=right*5,m=S.m[cur];m.best=Math.max(score,m.best??0);S.history.push({meeting:cur+1,score,time:new Date().toISOString()});save();api("saveQuiz",{meeting:cur+1,score,correct:right,state:S});
  show(`<h2>Score: ${score} — ${score>=90?"Excellent!":score>=80?"Very Good!":score>=70?"Good!":"Keep Practicing!"}</h2><p>Benar ${right}, salah ${Q.length-right}. ${score>=70?"Pertahankan semangatmu!":"Ayo baca materi lagi, kamu pasti bisa!"}</p>${btn("Try Again","quiz()")}${btn("Beranda","home()")}`+Q.map((q,i)=>`<p>${ans[i]==q[5]?"✅":"❌"} <b>${i+1}. ${q[0]}</b><br>Jawabanmu: ${q[ans[i]+1]}<br>Kunci: ${q[q[5]+1]}. ${q[6]}</p>`).join(""))}
 function report(){const b=S.m.map(m=>m.best).filter(v=>v!=null);show(`<h2>Hasil Belajar: ${esc(user)}</h2><p>Masuk: ${new Date(S.date).toLocaleDateString("id-ID")} · Progres ${progress()}%</p>${bar(progress())}`+S.m.map((m,i)=>`<h3>Meeting ${i+1}</h3>Pengetahuan awal: ${m.pre??"-"}<br>Materi: ${m.read?"Selesai dibaca":"Belum"}<br>Kuis terbaik: ${m.best??"-"}${bar(m.best||0)}`).join("")+`<p>Asesmen sumatif: ${S.m[2].best??"-"}<br>Rata-rata kuis: ${b.length?Math.round(b.reduce((a,c)=>a+c)/b.length):"-"}</p><h3>Riwayat</h3>`+(S.history.map(h=>`<p>Meeting ${h.meeting}: ${h.score} (${new Date(h.time).toLocaleString("id-ID")})</p>`).join("")||"Belum ada."))}
-user?boot():login();
+localStorage.removeItem("srl_user");user="";login();
